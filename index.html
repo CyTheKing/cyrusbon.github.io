@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyrus Bon — Typography Showcase</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/CustomEase.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FAF8F5',
+                            100: '#F4F0E8',
+                            200: '#E8E1D3',
+                            300: '#DCD1BD',
+                            dark: '#1C1B18'
+                        },
+                        forest: {
+                            DEFAULT: '#1B3B2B',
+                            light: '#28533E',
+                            deep: '#0F261B',
+                            sage: '#718E7E',
+                            soft: '#9EB3A6',
+                            accent: '#3E6B52'
+                        }
+                    },
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                        editorial: ['Cormorant Garamond', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #F4F0E8;
+            --bg-secondary: #E8E1D3;
+            --text-primary: #1B3B2B;
+            --text-secondary: #718E7E;
+            --accent-green: #28533E;
+            --cream-light: #FAF8F5;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        ::selection {
+            background-color: #1B3B2B;
+            color: #FAF8F5;
+        }
+
+        /* SVG Grain Overlay */
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+        }
+
+        /* Hero Typography Masking and Letter Wrapping */
+        .char-wrap {
+            display: inline-block;
+            overflow: hidden;
+            vertical-align: top;
+        }
+
+        .char-inner {
+            display: inline-block;
+            transform-origin: 50% 100%;
+            will-change: transform, opacity;
+            transition: color 0.3s ease;
+        }
+
+        /* Custom Cursor Follower */
+        #custom-cursor {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: rgba(27, 59, 43, 0.25);
+            border: 1px solid rgba(27, 59, 43, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+            z-index: 9999;
+        }
+
+        #custom-cursor.active {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(40, 83, 62, 0.15);
+            border-color: #1B3B2B;
+        }
+
+        /* Marquee Motion */
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .animate-marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 25s linear infinite;
+        }
+
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-secondary);
+            border-radius: 3px;
+        }
+
+        /* Fluid Typography Clamping for Google Sites / Embed Containers */
+        .hero-text {
+            font-size: clamp(3rem, 13vw, 11rem);
+            line-height: 0.88;
+            letter-spacing: -0.04em;
+            word-break: normal;
+            opacity: 0;
+        }
+
+        /* Prevent unwanted overflow inside Google Sites iFrames */
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+
+<body class="h-full relative antialiased selection:bg-forest selection:text-cream-50">
+    <div id="custom-cursor"></div>
+    <div class="fixed inset-0 bg-noise pointer-events-none z-40"></div>
+
+    <!-- PRELOADER MASK -->
+    <div id="preloader" class="fixed inset-0 bg-forest z-50 flex flex-col justify-between p-8 md:p-16 text-cream-100 select-none">
+        <div class="flex justify-center items-center text-xs tracking-widest uppercase font-space text-forest-sage">
+            <span>CYRUS BON</span>
+        </div>
+        <div class="my-auto text-center">
+            <div id="loader-counter" class="text-7xl md:text-9xl font-syne font-extrabold tracking-tighter text-cream-200 opacity-90">
+                000
+            </div>
+            <div class="mt-4 text-sm font-space tracking-widest text-forest-soft uppercase">
+                Loading Portfolio Site
+            </div>
+        </div>
+        <div class="w-full bg-forest-deep h-[2px] rounded-full overflow-hidden">
+            <div id="loader-bar" class="h-full bg-cream-200 w-0 transition-all duration-100 ease-out"></div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="min-h-screen flex flex-col justify-between relative z-10">
+
+        <!-- MAIN HERO SECTION -->
+        <main class="flex-1 flex flex-col justify-center items-center px-4 md:px-12 py-16 relative">
+            
+            <!-- THE HERO TYPOGRAPHY DISPLAY -->
+            <div id="hero-container" class="w-full max-w-6xl select-none py-6 my-auto cursor-default">
+                
+                <!-- Line 1: CYRUS (Shifted Left) -->
+                <div class="overflow-hidden py-2 flex justify-start pl-2 md:pl-16 lg:pl-24">
+                    <h1 id="hero-first" class="hero-text font-syne font-extrabold uppercase text-forest">
+                        CYRUS
+                    </h1>
+                </div>
+
+                <!-- Line 2: BON (Shifted Right) -->
+                <div class="overflow-hidden py-2 flex justify-end items-center gap-4 md:gap-12 pr-2 md:pr-16 lg:pr-24">
+                    <span id="hero-tagline" class="hidden md:inline-block font-sans font-medium text-lg lg:text-2xl tracking-wider text-forest-sage max-w-xs text-right uppercase leading-tight opacity-0">
+                        Portfolio 2026
+                    </span>
+                    <h1 id="hero-last" class="hero-text font-syne font-extrabold uppercase text-forest">
+                        BON
+                    </h1>
+                </div>
+
+            </div>
+
+            <!-- Subtitle Description -->
+            <div id="hero-sub" class="mt-8 max-w-xl text-center px-4 opacity-0">
+                <p class="font-sans text-base md:text-lg text-forest/80 font-light leading-relaxed">
+                    Interactive kinetic identity inspired by modern editorial minimalism. Experience smooth fluid typography driven by physical cursor dynamics.
+                </p>
+                <div class="mt-6 flex justify-center items-center gap-4">
+                    <span class="text-xs font-space uppercase tracking-widest px-3 py-1 bg-forest/5 border border-forest/10 rounded-full text-forest-sage">
+                        Cream & Sage Palette
+                    </span>
+                    <span class="text-xs font-space uppercase tracking-widest px-3 py-1 bg-forest/5 border border-forest/10 rounded-full text-forest-sage">
+                        Dynamic Split Masking
+                    </span>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- MARQUEE RUNNING TICKER -->
+        <div class="w-full bg-forest text-cream-100 py-4 overflow-hidden border-y border-forest-light relative z-20">
+            <div class="animate-marquee font-space uppercase tracking-widest text-xs md:text-sm font-medium gap-8 items-center">
+                <span>• CYRUS BON ART DIRECTION</span>
+                <span>• MODULAR TYPOGRAPHY</span>
+                <span>• CREAM & FOREST SAGE</span>
+                <span>• KINETIC MOTION SYSTEM</span>
+                <span>• BRAND IDENTITIES & DESIGN</span>
+                <span>• CYRUS BON ART DIRECTION</span>
+                <span>• MODULAR TYPOGRAPHY</span>
+                <span>• CREAM & FOREST SAGE</span>
+                <span>• KINETIC MOTION SYSTEM</span>
+                <span>• BRAND IDENTITIES & DESIGN</span>
+            </div>
+        </div>
+
+        <!-- ABOUT & EXPERIMENTAL SECTION -->
+        <section id="about" class="px-6 py-20 md:px-16 md:py-32 bg-cream-100/50 border-b border-forest/10">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+                
+                <div class="md:col-span-5 space-y-6">
+                    <span class="text-xs font-space uppercase tracking-widest text-forest-sage font-bold">01 / Motion Concept</span>
+                    <h2 class="text-3xl md:text-5xl font-syne font-bold text-forest leading-tight">
+                        Typography that breathes with interaction.
+                    </h2>
+                    <p class="font-sans text-forest/70 leading-relaxed font-normal">
+                        Studio Modular’s philosophy rests on clean structure, tactile warmth, and purposeful movement. By splitting individual glyphs into isolated viewport containers, letters react seamlessly to mouse vectors, scroll speed, and cubic ease functions.
+                    </p>
+                </div>
+
+                <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Feature Card 1 -->
+                    <div class="p-8 rounded-2xl bg-cream-50 border border-forest/10 shadow-sm hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-full bg-forest/10 text-forest flex items-center justify-center mb-6 group-hover:bg-forest group-hover:text-cream-100 transition-colors">
+                            <i class="fa-solid fa-bezier-curve"></i>
+                        </div>
+                        <h3 class="font-syne font-bold text-xl text-forest mb-2">Split-Text Stagger</h3>
+                        <p class="text-sm text-forest/70 font-sans">
+                            Characters emerge from hidden clip-paths using custom cubic-bezier curves for a silky smooth feel.
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 2 -->
+                    <div class="p-8 rounded-2xl bg-cream-50 border border-forest/10 shadow-sm hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-full bg-forest/10 text-forest flex items-center justify-center mb-6 group-hover:bg-forest group-hover:text-cream-100 transition-colors">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3 class="font-syne font-bold text-xl text-forest mb-2">Clean Masking</h3>
+                        <p class="text-sm text-forest/70 font-sans">
+                            Precise, stable typography rendering that maintains crisp alignment across all device screens.
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 3 -->
+                    <div class="p-8 rounded-2xl bg-cream-50 border border-forest/10 shadow-sm hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-full bg-forest/10 text-forest flex items-center justify-center mb-6 group-hover:bg-forest group-hover:text-cream-100 transition-colors">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <h3 class="font-syne font-bold text-xl text-forest mb-2">Tactile Color Palette</h3>
+                        <p class="text-sm text-forest/70 font-sans">
+                            Carefully calibrated off-white cream background matched with deep forest green and soft sage tones.
+                        </p>
+                    </div>
+
+                    <!-- Feature Card 4 -->
+                    <div class="p-8 rounded-2xl bg-cream-50 border border-forest/10 shadow-sm hover:shadow-md transition-all group">
+                        <div class="w-10 h-10 rounded-full bg-forest/10 text-forest flex items-center justify-center mb-6 group-hover:bg-forest group-hover:text-cream-100 transition-colors">
+                            <i class="fa-solid fa-font"></i>
+                        </div>
+                        <h3 class="font-syne font-bold text-xl text-forest mb-2">Modular Fonts</h3>
+                        <p class="text-sm text-forest/70 font-sans">
+                            Switch instantly between bold display Sans, technical Grotesk, and high-editorial Serif modes.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer id="contact" class="px-6 py-12 md:px-16 border-t border-forest/10 flex flex-col md:flex-row justify-between items-center gap-6 text-xs font-space text-forest/60">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-forest"></span>
+                <span>Crafted for <strong>Cyrus Bon</strong></span>
+            </div>
+            <div>
+                Inspired by studio modular typography aesthetics
+            </div>
+            <div class="flex space-x-6">
+                <a href="#" class="hover:text-forest transition-colors">Instagram</a>
+                <a href="#" class="hover:text-forest transition-colors">LinkedIn</a>
+                <a href="#" class="hover:text-forest transition-colors">Behance</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- CONTROLS DRAWER PANEL -->
+    <div id="controls-panel" class="fixed top-0 right-0 h-full w-full max-w-sm bg-cream-50 border-l border-forest/20 shadow-2xl z-50 transform translate-x-full transition-transform duration-500 ease-out p-8 overflow-y-auto">
+        <div class="flex justify-between items-center mb-8 pb-4 border-b border-forest/10">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-forest"></i>
+                <h3 class="font-syne font-bold text-lg text-forest">Typography Studio</h3>
+            </div>
+            <button id="btn-close-controls" class="w-8 h-8 rounded-full bg-forest/10 hover:bg-forest hover:text-cream-100 flex items-center justify-center text-forest transition-colors">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <div class="space-y-6 text-sm">
+            <!-- Custom Name Input -->
+            <div>
+                <label class="block font-space font-medium text-forest mb-2 uppercase text-xs tracking-wider">Display Text</label>
+                <input type="text" id="input-name" value="CYRUS BON" class="w-full px-4 py-2.5 rounded-lg bg-cream-100 border border-forest/20 font-syne font-bold text-forest focus:outline-none focus:border-forest">
+            </div>
+
+            <!-- Animation Vibe Presets -->
+            <div>
+                <label class="block font-space font-medium text-forest mb-2 uppercase text-xs tracking-wider">Motion Style</label>
+                <select id="select-animation" class="w-full px-4 py-2.5 rounded-lg bg-cream-100 border border-forest/20 font-sans text-forest focus:outline-none focus:border-forest">
+                    <option value="stagger-up">Smooth Mask Rise (Default)</option>
+                    <option value="kinetic-stretch">Kinetic Scale & Expand</option>
+                    <option value="editorial-fade">Editorial Blur Fade</option>
+                    <option value="3d-flip">Modular 3D Flip Reveal</option>
+                </select>
+            </div>
+
+            <!-- Font Family Selection -->
+            <div>
+                <label class="block font-space font-medium text-forest mb-2 uppercase text-xs tracking-wider">Font Aesthetic</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-font="font-syne" class="btn-font-preset active px-3 py-2 rounded-lg border border-forest bg-forest text-cream-100 font-syne text-xs font-bold text-center">
+                        Syne Modern
+                    </button>
+                    <button data-font="font-space" class="btn-font-preset px-3 py-2 rounded-lg border border-forest/20 bg-cream-100 text-forest font-space text-xs font-bold text-center">
+                        Space Grotesk
+                    </button>
+                    <button data-font="font-editorial" class="btn-font-preset px-3 py-2 rounded-lg border border-forest/20 bg-cream-100 text-forest font-editorial text-sm font-bold text-center">
+                        Cormorant
+                    </button>
+                    <button data-font="font-sans" class="btn-font-preset px-3 py-2 rounded-lg border border-forest/20 bg-cream-100 text-forest font-sans text-xs font-bold text-center">
+                        Jakarta Sans
+                    </button>
+                </div>
+            </div>
+
+            <!-- Color Palette Presets -->
+            <div>
+                <label class="block font-space font-medium text-forest mb-2 uppercase text-xs tracking-wider">Color Scheme</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-theme="cream-forest" class="btn-theme-preset active p-3 rounded-lg border border-forest bg-[#F4F0E8] flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-[#1B3B2B]"></span>
+                        <span class="text-xs font-semibold text-[#1B3B2B]">Cream & Forest</span>
+                    </button>
+                    <button data-theme="sage-minimal" class="btn-theme-preset p-3 rounded-lg border border-forest/20 bg-[#E8EFE9] flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-[#28533E]"></span>
+                        <span class="text-xs font-semibold text-[#28533E]">Soft Sage</span>
+                    </button>
+                    <button data-theme="dark-emerald" class="btn-theme-preset p-3 rounded-lg border border-forest/20 bg-[#0F261B] flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-[#F4F0E8]"></span>
+                        <span class="text-xs font-semibold text-[#F4F0E8]">Dark Emerald</span>
+                    </button>
+                    <button data-theme="warm-oat" class="btn-theme-preset p-3 rounded-lg border border-forest/20 bg-[#FAF4EA] flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-[#3E6B52]"></span>
+                        <span class="text-xs font-semibold text-[#3E6B52]">Warm Oatmeal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Speed & Ease Controls -->
+            <div class="space-y-4 pt-4 border-t border-forest/10">
+                <div>
+                    <div class="flex justify-between text-xs font-space mb-1">
+                        <span class="text-forest">Intro Duration</span>
+                        <span id="val-duration" class="text-forest-sage font-bold">1.4s</span>
+                    </div>
+                    <input type="range" id="slider-duration" min="0.6" max="3" step="0.1" value="1.4" class="w-full accent-forest">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs font-space mb-1">
+                        <span class="text-forest">Stagger Delay</span>
+                        <span id="val-stagger" class="text-forest-sage font-bold">0.05s</span>
+                    </div>
+                    <input type="range" id="slider-stagger" min="0.01" max="0.2" step="0.01" value="0.05" class="w-full accent-forest">
+                </div>
+            </div>
+
+            <button id="btn-apply-trigger" class="w-full py-3 bg-forest text-cream-100 rounded-lg font-space font-bold uppercase tracking-wider text-xs hover:bg-forest-light transition-colors shadow-md">
+                Apply & Re-Animate
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ANIMATION ENGINE -->
+    <script>
+        // State management
+        let currentText = "CYRUS BON";
+        let animationStyle = "stagger-up";
+        let fontClass = "font-syne";
+        let animDuration = 1.4;
+        let animStagger = 0.05;
+        let mainTimeline = null;
+
+        // Custom Bezier Easing matching Belgian design agency vibes
+        const studioEase = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+        // DOM Element Cache
+        const preloader = document.getElementById('preloader');
+        const loaderCounter = document.getElementById('loader-counter');
+        const loaderBar = document.getElementById('loader-bar');
+        const heroFirst = document.getElementById('hero-first');
+        const heroLast = document.getElementById('hero-last');
+        const heroTagline = document.getElementById('hero-tagline');
+        const heroSub = document.getElementById('hero-sub');
+        const customCursor = document.getElementById('custom-cursor');
+
+        window.addEventListener('load', () => {
+            runPreloaderSequence();
+            initCustomCursor();
+            setupInteractiveControls();
+        });
+
+        // Preloader Count-Up and Reveal Sequence
+        function runPreloaderSequence() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 12) + 4;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    loaderCounter.textContent = '100';
+                    loaderBar.style.width = '100%';
+
+                    // Smooth preloader dismiss
+                    setTimeout(() => {
+                        gsap.to(preloader, {
+                            yPercent: -100,
+                            duration: 1.1,
+                            ease: "power4.inOut",
+                            onComplete: () => {
+                                preloader.style.display = 'none';
+                                // 0.5-second delay after loading screen disappears
+                                setTimeout(() => {
+                                    buildAndRunTypographyIntro();
+                                }, 500);
+                            }
+                        });
+                    }, 300);
+                } else {
+                    loaderCounter.textContent = progress.toString().padStart(3, '0');
+                    loaderBar.style.width = `${progress}%`;
+                }
+            }, 40);
+        }
+
+        // Split String into Individual Character Mask Containers
+        function splitTextIntoChars(element, textString) {
+            element.innerHTML = '';
+            const words = textString.split(' ');
+            
+            words.forEach((word, wIdx) => {
+                const wordSpan = document.createElement('span');
+                wordSpan.className = 'inline-block whitespace-nowrap';
+
+                word.split('').forEach((char) => {
+                    const charWrap = document.createElement('span');
+                    charWrap.className = 'char-wrap';
+                    
+                    const charInner = document.createElement('span');
+                    charInner.className = 'char-inner';
+                    charInner.textContent = char;
+                    
+                    charWrap.appendChild(charInner);
+                    wordSpan.appendChild(charWrap);
+                });
+
+                element.appendChild(wordSpan);
+
+                if (wIdx < words.length - 1) {
+                    const spaceSpan = document.createElement('span');
+                    spaceSpan.className = 'inline-block';
+                    spaceSpan.innerHTML = '&nbsp;';
+                    element.appendChild(spaceSpan);
+                }
+            });
+        }
+
+        // Main Typography Intro Animation Execution
+        function buildAndRunTypographyIntro() {
+            if (mainTimeline) mainTimeline.kill();
+
+            // Split the input into First & Last parts if applicable
+            const parts = currentText.trim().split(' ');
+            const firstPart = parts[0] || 'CYRUS';
+            const lastPart = parts.slice(1).join(' ') || 'BON';
+
+            // Apply active Font Class without overriding hero-text fluid sizing
+            heroFirst.className = `hero-text ${fontClass} font-extrabold uppercase text-forest`;
+            heroLast.className = `hero-text ${fontClass} font-extrabold uppercase text-forest`;
+
+            // Reveal hero text wrappers once character splitting begins
+            gsap.set([heroFirst, heroLast], { opacity: 1 });
+
+            // Prepare text elements
+            splitTextIntoChars(heroFirst, firstPart);
+            splitTextIntoChars(heroLast, lastPart);
+
+            const firstInners = heroFirst.querySelectorAll('.char-inner');
+            const lastInners = heroLast.querySelectorAll('.char-inner');
+
+            mainTimeline = gsap.timeline({
+                defaults: { ease: "power4.out" }
+            });
+
+            // Initial Reset State depending on chosen animation style
+            if (animationStyle === 'stagger-up') {
+                gsap.set([firstInners, lastInners], { y: '120%', rotateX: -45, opacity: 0 });
+            } else if (animationStyle === 'kinetic-stretch') {
+                gsap.set([firstInners, lastInners], { scaleY: 2.2, scaleX: 0.5, y: '80%', opacity: 0 });
+            } else if (animationStyle === 'editorial-fade') {
+                gsap.set([firstInners, lastInners], { filter: 'blur(16px)', opacity: 0, y: '40%' });
+            } else if (animationStyle === '3d-flip') {
+                gsap.set([firstInners, lastInners], { rotateY: 90, opacity: 0, scale: 0.8 });
+            }
+
+            gsap.set(heroTagline, { opacity: 0, y: 15 });
+            gsap.set(heroSub, { opacity: 0, y: 20 });
+
+            // Animate Sequence
+            if (animationStyle === 'stagger-up') {
+                mainTimeline.to(firstInners, {
+                    y: '0%',
+                    rotateX: 0,
+                    opacity: 1,
+                    duration: animDuration,
+                    stagger: animStagger,
+                    ease: "power4.out"
+                })
+                .to(lastInners, {
+                    y: '0%',
+                    rotateX: 0,
+                    opacity: 1,
+                    duration: animDuration,
+                    stagger: animStagger,
+                    ease: "power4.out"
+                }, "-=0.8");
+
+            } else if (animationStyle === 'kinetic-stretch') {
+                mainTimeline.to([...firstInners, ...lastInners], {
+                    scaleY: 1,
+                    scaleX: 1,
+                    y: '0%',
+                    opacity: 1,
+                    duration: animDuration * 1.2,
+                    stagger: {
+                        amount: animStagger * 10,
+                        from: "center"
+                    },
+                    ease: "elastic.out(1, 0.4)"
+                });
+
+            } else if (animationStyle === 'editorial-fade') {
+                mainTimeline.to([...firstInners, ...lastInners], {
+                    filter: 'blur(0px)',
+                    opacity: 1,
+                    y: '0%',
+                    duration: animDuration * 1.1,
+                    stagger: animStagger * 1.2,
+                    ease: "power3.out"
+                });
+
+            } else if (animationStyle === '3d-flip') {
+                mainTimeline.to([...firstInners, ...lastInners], {
+                    rotateY: 0,
+                    opacity: 1,
+                    scale: 1,
+                    duration: animDuration,
+                    stagger: animStagger * 1.5,
+                    ease: "back.out(1.7)"
+                });
+            }
+
+            // Bring in tagline & subhead
+            mainTimeline.to(heroTagline, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8
+            }, "-=0.4")
+            .to(heroSub, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8
+            }, "-=0.6");
+        }
+
+        // Custom Mouse Cursor Logic
+        function initCustomCursor() {
+            let mouseX = 0, mouseY = 0;
+            let cursorX = 0, cursorY = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            function render() {
+                cursorX += (mouseX - cursorX) * 0.15;
+                cursorY += (mouseY - cursorY) * 0.15;
+                customCursor.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
+                requestAnimationFrame(render);
+            }
+            render();
+
+            // Hover styling for interactive items
+            const interactables = document.querySelectorAll('button, a, input, select');
+            interactables.forEach(item => {
+                item.addEventListener('mouseenter', () => customCursor.classList.add('active'));
+                item.addEventListener('mouseleave', () => customCursor.classList.remove('active'));
+            });
+        }
+
+        // Controls Drawer & Parameters Binding
+        function setupInteractiveControls() {
+            const btnSettings = document.getElementById('btn-settings');
+            const btnCloseControls = document.getElementById('btn-close-controls');
+            const controlsPanel = document.getElementById('controls-panel');
+            const btnReplay = document.getElementById('btn-replay');
+            const btnApplyTrigger = document.getElementById('btn-apply-trigger');
+
+            // Drawer Toggle
+            if (btnSettings) {
+                btnSettings.addEventListener('click', () => {
+                    controlsPanel.classList.remove('translate-x-full');
+                });
+            }
+
+            if (btnCloseControls) {
+                btnCloseControls.addEventListener('click', () => {
+                    controlsPanel.classList.add('translate-x-full');
+                });
+            }
+
+            // Replay Button
+            if (btnReplay) {
+                btnReplay.addEventListener('click', () => {
+                    buildAndRunTypographyIntro();
+                });
+            }
+
+            // Slider Updates
+            sliderDuration.addEventListener('input', (e) => {
+                animDuration = parseFloat(e.target.value);
+                valDuration.textContent = `${animDuration}s`;
+            });
+
+            sliderStagger.addEventListener('input', (e) => {
+                animStagger = parseFloat(e.target.value);
+                valStagger.textContent = `${animStagger}s`;
+            });
+
+            // Font Preset Buttons
+            const btnFonts = document.querySelectorAll('.btn-font-preset');
+            btnFonts.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btnFonts.forEach(b => {
+                        b.classList.remove('active', 'bg-forest', 'text-cream-100');
+                        b.classList.add('bg-cream-100', 'text-forest');
+                    });
+                    btn.classList.add('active', 'bg-forest', 'text-cream-100');
+                    btn.classList.remove('bg-cream-100', 'text-forest');
+                    fontClass = btn.dataset.font;
+                });
+            });
+
+            // Color Theme Switcher Logic
+            const btnThemes = document.querySelectorAll('.btn-theme-preset');
+            btnThemes.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btnThemes.forEach(b => b.classList.remove('active', 'border-forest'));
+                    btn.classList.add('active', 'border-forest');
+
+                    const theme = btn.dataset.theme;
+                    applyColorTheme(theme);
+                });
+            });
+
+            // Apply & Re-Animate Trigger
+            btnApplyTrigger.addEventListener('click', () => {
+                currentText = inputName.value.trim() || 'CYRUS BON';
+                animationStyle = selectAnimation.value;
+                controlsPanel.classList.add('translate-x-full');
+                buildAndRunTypographyIntro();
+            });
+        }
+
+        // Apply Custom Theme Palette
+        function applyColorTheme(theme) {
+            const root = document.documentElement;
+            if (theme === 'cream-forest') {
+                root.style.setProperty('--bg-primary', '#F4F0E8');
+                root.style.setProperty('--bg-secondary', '#E8E1D3');
+                root.style.setProperty('--text-primary', '#1B3B2B');
+                root.style.setProperty('--text-secondary', '#718E7E');
+            } else if (theme === 'sage-minimal') {
+                root.style.setProperty('--bg-primary', '#E8EFE9');
+                root.style.setProperty('--bg-secondary', '#D8E2D9');
+                root.style.setProperty('--text-primary', '#1E3A2B');
+                root.style.setProperty('--text-secondary', '#5B7C69');
+            } else if (theme === 'dark-emerald') {
+                root.style.setProperty('--bg-primary', '#0F261B');
+                root.style.setProperty('--bg-secondary', '#193828');
+                root.style.setProperty('--text-primary', '#F4F0E8');
+                root.style.setProperty('--text-secondary', '#9EB3A6');
+            } else if (theme === 'warm-oat') {
+                root.style.setProperty('--bg-primary', '#FAF4EA');
+                root.style.setProperty('--bg-secondary', '#EFE4D4');
+                root.style.setProperty('--text-primary', '#2C4A38');
+                root.style.setProperty('--text-secondary', '#809B89');
+            }
+        }
+    </script>
+</body>
+</html>
